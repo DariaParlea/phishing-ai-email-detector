@@ -60,11 +60,11 @@ def get_api_key():
         return None
 
 
-@st.cache_resource
 def start_agents(api_key):
-    """Pregătește clientul Gemini o singură dată, nu la fiecare click."""
-    agents.setup(api_key, cache_file=str(APP_DIR / "llm_cache.jsonl"), requests_per_minute=12)
-    return True
+    """Pregătește clientul Gemini doar dacă nu este deja pregătit. Verificăm la fiecare rulare, pentru că
+    Streamlit poate reîncărca modulul agents (de exemplu după o actualizare a codului), iar atunci clientul se pierde."""
+    if agents._client is None:
+        agents.setup(api_key, cache_file=str(APP_DIR / "llm_cache.jsonl"), requests_per_minute=12)
 
 
 @st.cache_resource
@@ -188,7 +188,7 @@ if st.button("Analizează", type="primary"):
                 st.error("Serviciul Gemini este ocupat sau limita gratuită a fost atinsă. "
                          "Încercați din nou peste câteva minute.")
             except Exception as e:  # orice altă eroare: un mesaj clar, nu o pagină de eroare
-                st.error(f"A apărut o eroare neașteptată: {type(e).__name__}. Încercați din nou.")
+                st.error(f"A apărut o eroare neașteptată ({type(e).__name__}: {str(e)[:200]}). Încercați din nou.")
 
 report = st.session_state.get("report")
 if report:
