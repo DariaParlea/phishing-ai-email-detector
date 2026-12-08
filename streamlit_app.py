@@ -172,6 +172,7 @@ if st.button("Analizează", type="primary"):
     if len(email.strip()) < 20:
         st.warning("Emailul este prea scurt. Lipiți textul complet al emailului.")
     else:
+        st.session_state.pop("report", None)  # nu lăsăm pe ecran rezultatul emailului anterior
         with st.spinner("Agenții analizează emailul (durează câteva secunde)..."):
             try:
                 tools = ml_models if use_tool else None
@@ -193,6 +194,9 @@ if st.button("Analizează", type="primary"):
 report = st.session_state.get("report")
 if report:
     st.divider()
+    if report["email"].strip() != email.strip():
+        st.info("Rezultatul de mai jos este pentru emailul analizat anterior. Apăsați „Analizează” pentru emailul nou.")
+    st.caption(f"Email analizat: „{report['email'].strip()[:90]}...”")
     verdict = report["verdict"]
     if verdict.startswith("PERICULOS"):
         st.error(f"### {verdict}")
